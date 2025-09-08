@@ -1,0 +1,33 @@
+# Ignore dataset folders
+Sample Datasets/
+processed/
+uploads/
+
+# Ignore dataset files
+*.csv
+*.xlsx
+*.tsv
+*.json
+*.parquet
+
+# Ignore config files
+app.config
+*.env
+*.ini
+*.yaml
+*.yml
+*.cfg
+secrets.json
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs and temp
+*.log
+*.tmp
+*.bak
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Quality Check</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: url('https://cdn.prod.website-files.com/64fef88ee8b22d3d21b715a2/65853ce39121c9cd00d066f0_What%20is%20Data%20Quality%20Control.webp') no-repeat center center/cover;
+
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            width: 400px;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            font-size: 22px;
+            color: #333;
+        }
+
+        input[type="file"] {
+            margin: 10px 0;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        #results {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.1);
+            text-align: left;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        #output {
+            white-space: pre-wrap;
+            font-size: 14px;
+            color: #333;
+        }
+
+        a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Data Quality Check</h2>
+    <p>Upload a CSV file to analyze for missing values, duplicates, and type errors.</p>
+    
+    <input type="file" id="fileInput">
+    <button onclick="uploadFile()">Check Data Quality</button>
+
+    <div id="results">
+        <h3>Data Quality Results</h3>
+        <pre id="output"></pre>
+    </div>
+</div>
+
+<script>
+    function uploadFile() {
+        let fileInput = document.getElementById("fileInput").files[0];
+        if (!fileInput) {
+            alert("Please select a file!");
+            return;
+        }
+
+        let formData = new FormData();
+        formData.append("file", fileInput);
+
+        fetch("/check_data_quality", {
+            method: "POST",
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                document.getElementById("output").textContent = "❌ Error: " + data.error;
+            } else {
+                let resultText = `📂 File: ${data.file_name}\n\n🧐 Null Values:\n`;
+                //resultText += `\n🧐 Null Values: ${data.null_values}`;
+                for (let key in data.null_values) {
+                    resultText += `- ${key}: ${data.null_values[key]}\n`;
+                }
+                resultText += `\n🔄 Duplicate Rows: ${data.duplicate_rows} \n\n`;
+                resultText += `✅ <a href='/processed/${data.good_data_file}' download>Download Good Data</a>\n`;
+                resultText += `⚠️ <a href='/processed/${data.bad_data_file}' download>Download Bad Data</a>\n\n`;
+                resultText += `\n📊 Rows Inserted into DB: ${data.rows_inserted} rows`;
+                resultText += `\n📬 Message: ${data.message}\n`;
+
+                document.getElementById("output").innerHTML = resultText;
+            }
+
+            document.getElementById("results").style.display = "block";
+        })
+        .catch(error => console.error("Error:", error));
+    }
+</script>
+
+</body>
+</html>
